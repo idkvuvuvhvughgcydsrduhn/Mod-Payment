@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "payalert",
+  "version": "${version}",
+  "name": "Pay Alert",
+  "description": "Client-side on-screen animation when a real payment message appears in chat.",
+  "environment": "client",
+  "entrypoints": { "client": ["com.example.payalert.PayAlertMod"] },
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.11", "fabric-api": "*" }
+}
