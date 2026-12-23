@@ -77,11 +77,11 @@ public class PayOverlay {
                 float scale = tier >= 2 ? 2.0f + (tier == 3 ? 1.0f * (1 - t) : 0) : 1.0f;
                 int textWidth = mc.font.width(label);
 
-                ctx.pose().pushPose();
-                ctx.pose().translate(cx, cy, 0);
-                ctx.pose().scale(scale, scale, 1f);
+                ctx.pose().pushMatrix();
+                ctx.pose().translate((float) cx, (float) cy);
+                ctx.pose().scale(scale, scale);
                 ctx.drawString(mc.font, label, -textWidth / 2, 0, color, true);
-                ctx.pose().popPose();
+                ctx.pose().popMatrix();
             }
         }
     }
