@@ -1,8 +1,9 @@
 package com.example.payalert;
 
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,12 +40,12 @@ public class PayOverlay {
         }
     }
 
-    private static void render(DrawContext ctx, net.minecraft.client.render.RenderTickCounter tick) {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc.player == null || mc.textRenderer == null) return;
+    private static void render(GuiGraphics ctx, DeltaTracker tick) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.font == null) return;
 
-        int w = ctx.getScaledWindowWidth();
-        int h = ctx.getScaledWindowHeight();
+        int w = ctx.guiWidth();
+        int h = ctx.guiHeight();
         long now = System.currentTimeMillis();
 
         synchronized (alerts) {
@@ -74,11 +75,13 @@ public class PayOverlay {
                 }
 
                 float scale = tier >= 2 ? 2.0f + (tier == 3 ? 1.0f * (1 - t) : 0) : 1.0f;
-                ctx.getMatrices().pushMatrix();
-                ctx.getMatrices().translate(cx, cy);
-                ctx.getMatrices().scale(scale, scale);
-                ctx.drawCenteredTextWithShadow(mc.textRenderer, label, 0, 0, color);
-                ctx.getMatrices().popMatrix();
+                int textWidth = mc.font.width(label);
+
+                ctx.pose().pushPose();
+                ctx.pose().translate(cx, cy, 0);
+                ctx.pose().scale(scale, scale, 1f);
+                ctx.drawString(mc.font, label, -textWidth / 2, 0, color, true);
+                ctx.pose().popPose();
             }
         }
     }
