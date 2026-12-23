@@ -8,10 +8,10 @@ import java.util.regex.Pattern;
 
 public class PayAlertMod implements ClientModInitializer {
 
-    // แก้ regex นี้ให้ตรงกับข้อความจริงของ W SMP
-    // ตัวอย่าง: "Player123 paid you $1.2K"
+    // รูปแบบข้อความจริง: "You received $<จำนวนเงิน> from <ชื่อผู้เล่น>"
+    // กลุ่ม 1 = ตัวเลข, กลุ่ม 2 = ตัวย่อ K/M/B/T (ถ้ามี), กลุ่ม 3 = ชื่อผู้เล่น
     private static final Pattern PAY_PATTERN =
-            Pattern.compile("^(\\S+) paid you \\$?([\\d.,]+)\\s*([KkMmBbTt]?)");
+            Pattern.compile("^You received \\$([\\d.,]+)\\s*([KkMmBbTt]?) from (\\w+)");
 
     @Override
     public void onInitializeClient() {
@@ -22,8 +22,8 @@ public class PayAlertMod implements ClientModInitializer {
             Matcher m = PAY_PATTERN.matcher(text);
             if (!m.find()) return;
 
-            String name = m.group(1);
-            double amount = parseAmount(m.group(2), m.group(3));
+            double amount = parseAmount(m.group(1), m.group(2));
+            String name = m.group(3);
             if (amount > 0) PayOverlay.trigger(name, amount);
         });
     }
